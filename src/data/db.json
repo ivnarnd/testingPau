@@ -78,14 +78,6 @@
           "evolution": "tenia inflamacion",
           "treatment": "Mep sport",
           "painLevel": 9
-        },
-        {
-          "id": "ses_1783192615858",
-          "date": "2026-07-04",
-          "motive": "dolor de cola",
-          "evolution": "se sento mal",
-          "treatment": "Mep sport ",
-          "painLevel": 7
         }
       ]
     },
@@ -97,36 +89,6 @@
       "birthdate": "",
       "occupation": "",
       "antecedents": "",
-      "clinicalHistory": []
-    },
-    {
-      "id": "pat_1783093364241",
-      "name": "Ivan Aranda",
-      "email": "iaranda264@gmail.com",
-      "phone": "2216050394",
-      "birthdate": "1999-04-23",
-      "occupation": "",
-      "antecedents": "",
-      "clinicalHistory": []
-    },
-    {
-      "id": "pat_1783192303959",
-      "name": "lupita putita",
-      "email": "gdlpcancio@gmail.com",
-      "phone": "2984331672",
-      "birthdate": "2000-09-10",
-      "occupation": "",
-      "antecedents": "",
-      "clinicalHistory": []
-    },
-    {
-      "id": "pat_1783193481971",
-      "name": "Guadalupe Cancio",
-      "email": "guaditagatita@gmail.com",
-      "phone": "2984331671",
-      "birthdate": "2000-09-10",
-      "occupation": "Cocinera",
-      "antecedents": "Hepatitis B",
       "clinicalHistory": []
     },
     {
@@ -194,39 +156,6 @@
       "date": "2026-07-06",
       "time": "10:00",
       "notes": "",
-      "status": "pendiente"
-    },
-    {
-      "id": "appt_1783093364241",
-      "patientName": "Ivan Aranda",
-      "patientEmail": "iaranda264@gmail.com",
-      "patientPhone": "2216050394",
-      "service": "MEP Beauty",
-      "date": "2026-07-03",
-      "time": "16:00",
-      "notes": "Dolor de cabeza",
-      "status": "realizado"
-    },
-    {
-      "id": "appt_1783192303959",
-      "patientName": "lupita putita",
-      "patientEmail": "gdlpcancio@gmail.com",
-      "patientPhone": "2984331672",
-      "service": "MEP Beauty",
-      "date": "2026-07-20",
-      "time": "11:00",
-      "notes": "quiero tocarme la carita",
-      "status": "pendiente"
-    },
-    {
-      "id": "appt_1783193267654",
-      "patientName": "Ivan Aranda",
-      "patientEmail": "iaranda264@gmail.com",
-      "patientPhone": "2216050394",
-      "service": "MEP Beauty",
-      "date": "2026-07-15",
-      "time": "15:00",
-      "notes": "Dolor de tobillo",
       "status": "pendiente"
     },
     {
