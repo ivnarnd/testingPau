@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
-import { readDB, writeDB } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
+import { verifyAuth } from '@/lib/auth';
 
 export async function PUT(request, { params }) {
   try {
+    const auth = verifyAuth(request);
+    if (!auth) {
+      return NextResponse.json({ error: 'No autorizado. Inicie sesión.' }, { status: 401 });
+    }
+
     const { id } = await params;
     const body = await request.json();
     const { status } = body;
@@ -11,17 +17,17 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'Estado no válido.' }, { status: 400 });
     }
     
-    const db = await readDB();
-    const apptIndex = db.appointments.findIndex(a => a.id === id);
-    
-    if (apptIndex === -1) {
+    const existing = await prisma.appointment.findUnique({ where: { id } });
+    if (!existing) {
       return NextResponse.json({ error: 'Turno no encontrado.' }, { status: 404 });
     }
     
-    db.appointments[apptIndex].status = status;
-    await writeDB(db);
+    const updated = await prisma.appointment.update({
+      where: { id },
+      data: { status }
+    });
     
-    return NextResponse.json({ success: true, appointment: db.appointments[apptIndex] });
+    return NextResponse.json({ success: true, appointment: updated });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

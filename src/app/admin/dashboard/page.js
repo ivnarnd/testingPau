@@ -12,15 +12,21 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const logged = window.sessionStorage.getItem('isAdminLogged');
-      if (logged !== 'true') {
-        router.push('/admin');
-      } else {
+    async function checkAuthAndFetch() {
+      try {
+        const authRes = await fetch('/api/auth/me');
+        if (!authRes.ok) {
+          router.push('/admin');
+          return;
+        }
         setAuthorized(true);
         fetchData();
+      } catch (err) {
+        console.error('Error enviando autenticación:', err);
+        router.push('/admin');
       }
     }
+    checkAuthAndFetch();
   }, [router]);
 
   async function fetchData() {
@@ -53,7 +59,6 @@ export default function AdminDashboard() {
         body: JSON.stringify({ status: newStatus })
       });
       if (res.ok) {
-        // Update local state
         setAppointments(prev =>
           prev.map(appt => appt.id === apptId ? { ...appt, status: newStatus } : appt)
         );
@@ -64,7 +69,12 @@ export default function AdminDashboard() {
   };
 
   if (!authorized) {
-    return <div style={{ padding: '2rem', textAlign: 'center' }}>Verificando credenciales...</div>;
+    return (
+      <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <i className="fas fa-spinner fa-spin fa-2x" style={{ marginBottom: '1rem', color: 'var(--primary)' }}></i>
+        <p>Verificando credenciales del servidor...</p>
+      </div>
+    );
   }
 
   // Calculate metrics

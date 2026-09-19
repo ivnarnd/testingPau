@@ -17,15 +17,21 @@ export default function AdminAppointments() {
   const [serviceFilter, setServiceFilter] = useState('todos');
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const logged = window.sessionStorage.getItem('isAdminLogged');
-      if (logged !== 'true') {
-        router.push('/admin');
-      } else {
+    async function checkAuthAndFetch() {
+      try {
+        const authRes = await fetch('/api/auth/me');
+        if (!authRes.ok) {
+          router.push('/admin');
+          return;
+        }
         setAuthorized(true);
         fetchAppointments();
+      } catch (err) {
+        console.error('Error checking auth:', err);
+        router.push('/admin');
       }
     }
+    checkAuthAndFetch();
   }, [router]);
 
   async function fetchAppointments() {
@@ -61,7 +67,12 @@ export default function AdminAppointments() {
   };
 
   if (!authorized) {
-    return <div style={{ padding: '2rem', textAlign: 'center' }}>Verificando credenciales...</div>;
+    return (
+      <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <i className="fas fa-spinner fa-spin fa-2x" style={{ marginBottom: '1rem', color: 'var(--primary)' }}></i>
+        <p>Verificando credenciales del servidor...</p>
+      </div>
+    );
   }
 
   // Filter calculations

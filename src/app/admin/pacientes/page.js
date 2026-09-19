@@ -26,15 +26,21 @@ export default function AdminPatients() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const logged = window.sessionStorage.getItem('isAdminLogged');
-      if (logged !== 'true') {
-        router.push('/admin');
-      } else {
+    async function checkAuthAndFetch() {
+      try {
+        const authRes = await fetch('/api/auth/me');
+        if (!authRes.ok) {
+          router.push('/admin');
+          return;
+        }
         setAuthorized(true);
         fetchPatients();
+      } catch (err) {
+        console.error('Error checking auth:', err);
+        router.push('/admin');
       }
     }
+    checkAuthAndFetch();
   }, [router]);
 
   async function fetchPatients() {
@@ -100,7 +106,12 @@ export default function AdminPatients() {
   };
 
   if (!authorized) {
-    return <div style={{ padding: '2rem', textAlign: 'center' }}>Verificando credenciales...</div>;
+    return (
+      <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <i className="fas fa-spinner fa-spin fa-2x" style={{ marginBottom: '1rem', color: 'var(--primary)' }}></i>
+        <p>Verificando credenciales del servidor...</p>
+      </div>
+    );
   }
 
   // Filter patients by search term

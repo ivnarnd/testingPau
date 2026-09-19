@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id               String            @id @default(uuid())
+  name             String
+  email            String            @unique
+  phone            String
+  birthdate        String            @default("")
+  occupation       String            @default("")
+  antecedents      String            @default("")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  
+  appointments     Appointment[]
+  clinicalHistory  ClinicalSession[]
+
+  @@map("patients")
+}
+
+model Appointment {
+  id           String   @id @default(uuid())
+  patientId    String?
+  patientName  String
+  patientEmail String
+  patientPhone String
+  service      String
+  date         String   // Formato YYYY-MM-DD
+  time         String   // Formato HH:mm
+  notes        String   @default("")
+  status       String   @default("pendiente") // "pendiente", "realizado", "cancelado"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patient      Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  @@map("appointments")
+}
+
+model ClinicalSession {
+  id        String   @id @default(uuid())
+  patientId String
+  date      String   // Formato YYYY-MM-DD
+  motive    String
+  evolution String
+  treatment String
+  painLevel Int      // Escala EVA 0-10
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("clinical_sessions")
+}
+
+model AdminUser {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Hash bcrypt
+  name      String
+  createdAt DateTime @default(now())
+
+  @@map("admin_users")
+}

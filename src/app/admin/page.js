@@ -7,25 +7,47 @@ import Link from 'next/link';
 export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    // Check if already logged in
-    if (typeof window !== 'undefined') {
-      const logged = window.sessionStorage.getItem('isAdminLogged');
-      if (logged === 'true') {
-        router.push('/admin/dashboard');
+    // Check if already logged in via server session endpoint
+    async function checkSession() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          router.push('/admin/dashboard');
+        }
+      } catch (err) {
+        console.error('Error checking auth:', err);
       }
     }
+    checkSession();
   }, [router]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (password === 'paula2026') {
-      window.sessionStorage.setItem('isAdminLogged', 'true');
-      router.push('/admin/dashboard');
-    } else {
-      setError('Contraseña incorrecta. Inténtalo de nuevo.');
+    setLoading(true);
+    setError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        window.sessionStorage.setItem('isAdminLogged', 'true');
+        router.push('/admin/dashboard');
+      } else {
+        setError(data.error || 'Contraseña incorrecta. Inténtalo de nuevo.');
+      }
+    } catch (err) {
+      setError('Error al intentar conectar con el servidor.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -59,14 +81,19 @@ export default function AdminLoginPage() {
               }}
               required
               autoFocus
+              disabled={loading}
             />
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem', textAlign: 'center' }}>
               Pista para demostración: <strong>paula2026</strong>
             </p>
           </div>
           
-          <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '1rem' }}>
-            Ingresar al Panel <i className="fas fa-sign-in-alt"></i>
+          <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
+            {loading ? (
+              <>Ingresando... <i className="fas fa-spinner fa-spin"></i></>
+            ) : (
+              <>Ingresar al Panel <i className="fas fa-sign-in-alt"></i></>
+            )}
           </button>
         </form>
       </div>

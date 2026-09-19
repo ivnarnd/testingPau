@@ -9,9 +9,15 @@ export default function AdminSidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleLogout = () => {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.removeItem('isAdminLogged');
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (err) {
+      console.error('Logout error:', err);
+    } finally {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.removeItem('isAdminLogged');
+      }
       router.push('/admin');
     }
   };
